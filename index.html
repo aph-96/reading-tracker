@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#17111f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Reading Tracker v3.7</title>
+  <title>Reading Tracker v3.9</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon-192.png" />
   <style>
@@ -23,7 +23,7 @@ body{margin:0;background:radial-gradient(circle at top,#21152d 0,#100c16 38%);co
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .app-shell{max-width:860px;margin:0 auto;min-height:100vh;padding:0 16px 96px}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:24px 2px 16px;position:sticky;top:0;z-index:8;background:linear-gradient(180deg,rgba(16,12,22,.98),rgba(16,12,22,.84),rgba(16,12,22,0));backdrop-filter:blur(10px)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:24px 18px 16px;position:sticky;top:0;z-index:8;background:rgba(16,12,22,.98);backdrop-filter:blur(10px);margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);width:100vw}
 h1,h2,h3,p{margin:0}
 h1{font-size:1.55rem}
 h2{font-size:1.25rem}
@@ -103,6 +103,20 @@ label,.field-label{display:block;font-weight:700;font-size:.88rem;margin:12px 0 
   .details-grid{grid-template-columns:1fr 1fr}
 }
 
+
+.history-tabs{display:flex;gap:8px;margin:0 0 14px}
+.history-tab{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:11px 10px;border-radius:12px;font-weight:800}
+.history-tab.active{background:var(--purple2);color:white;border-color:transparent}
+.history-panel[hidden]{display:none!important}
+.tbr-list{display:grid;gap:10px}
+.tbr-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:flex-start;min-width:0;cursor:pointer}
+.tbr-main{flex:1;min-width:0}
+.tbr-title{font-weight:850;font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
+.tbr-author{color:var(--muted);font-size:.88rem;margin-top:4px;overflow-wrap:anywhere}
+.tbr-date{font-weight:800;color:var(--pink);font-size:.88rem;margin-top:8px}
+.tbr-actions{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.link-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 10px;font-weight:800;font-size:.82rem}
+
 </style>
 <script>
 window.addEventListener("error", function(e){
@@ -128,7 +142,7 @@ window.addEventListener("unhandledrejection", function(e){
     The tracker JavaScript did not start correctly. Refresh once after uploading the full fixed package.
   </div>
   <script>
-    window.__readingTrackerBooted = false; window.__readingTrackerVersion = "3.7";
+    window.__readingTrackerBooted = false; window.__readingTrackerVersion = "3.9";
     window.addEventListener("load", function () {
       setTimeout(function () {
         if (!window.__readingTrackerBooted) {
@@ -193,22 +207,20 @@ window.addEventListener("unhandledrejection", function(e){
         <div id="libraryBooks" class="book-list"></div>
       </section>
 
-      <section class="view" data-view="rereads">
+      <section class="view" data-view="tbr">
         <div class="section-head">
           <div>
-            <h2>Reread Picks</h2>
-            <p>Favourites and highly rated books rise to the top.</p>
+            <h2>TBR</h2>
+            <p>Upcoming books, ordered by the next release date.</p>
           </div>
+          <button class="primary-btn" id="addTbrBtn">+ Add</button>
         </div>
-        <div class="controls-card">
-          <select id="rereadFilter">
-            <option value="all">All candidates</option>
-            <option value="favourites">Favourites only</option>
-            <option value="rated">Rated 4★+</option>
-            <option value="multi">Already reread</option>
-          </select>
+        <div class="history-tabs">
+          <button class="history-tab active" type="button" data-tbr-tab="unreleased">Upcoming</button>
+          <button class="history-tab" type="button" data-tbr-tab="released">Released</button>
         </div>
-        <div id="rereadBooks" class="book-list"></div>
+        <div id="tbrStats" class="mini-stats"></div>
+        <div id="tbrBooks" class="tbr-list"></div>
       </section>
 
       <section class="view" data-view="history">
@@ -218,9 +230,28 @@ window.addEventListener("unhandledrejection", function(e){
             <p>Year totals use only years we actually know.</p>
           </div>
         </div>
-        <div id="historyYears" class="history-grid"></div>
-        <div class="history-note">
-          Unknown-year historical reads still count toward lifetime totals, but are not forced into a made-up year.
+        <div class="history-tabs">
+          <button class="history-tab active" type="button" data-history-tab="years">Years</button>
+          <button class="history-tab" type="button" data-history-tab="rereads">⭐ Reread Picks</button>
+        </div>
+        <div class="history-panel" data-history-panel="years">
+          <div id="historyYears" class="history-grid"></div>
+          <div class="history-note">
+            Unknown-year historical reads still count toward lifetime totals, but are not forced into a made-up year.
+          </div>
+        </div>
+        <div class="history-panel" data-history-panel="rereads" hidden>
+          <div class="controls-card">
+            <select id="rereadFilter">
+              <option value="all">All candidates</option>
+              <option value="favourites">Favourites only</option>
+              <option value="rated">Rated 4★+</option>
+              <option value="multi">Already reread</option>
+            </select>
+          </div>
+          <div id="rereadBooks" class="book-list"></div>
+        </div>
+        <div class="history-note" style="display:none">
         </div>
       </section>
 
@@ -246,11 +277,37 @@ window.addEventListener("unhandledrejection", function(e){
     <nav class="bottom-nav" aria-label="Main navigation">
       <button data-nav="year" class="active"><span>📖</span><small>This Year</small></button>
       <button data-nav="library"><span>📚</span><small>Library</small></button>
-      <button data-nav="rereads"><span>⭐</span><small>Rereads</small></button>
+      <button data-nav="tbr"><span>📝</span><small>TBR</small></button>
       <button data-nav="history"><span>📊</span><small>History</small></button>
       <button data-nav="data"><span>⚙️</span><small>Data</small></button>
     </nav>
   </div>
+
+  <dialog id="tbrDialog" class="modal">
+    <form method="dialog" id="tbrForm">
+      <div class="modal-head">
+        <div><p class="eyebrow">TBR</p><h2 id="tbrDialogTitle">Add TBR Book</h2></div>
+        <button type="button" class="icon-btn small" data-close="tbrDialog">×</button>
+      </div>
+      <input type="hidden" id="tbrId" />
+      <label>Title
+        <input id="tbrTitle" required autocomplete="off" />
+      </label>
+      <label>Author <span class="optional">(optional)</span>
+        <input id="tbrAuthor" autocomplete="off" />
+      </label>
+      <label>Release date <span class="optional">(optional)</span>
+        <input id="tbrDate" type="date" />
+      </label>
+      <label>Post / info link <span class="optional">(optional)</span>
+        <input id="tbrLink" type="url" inputmode="url" placeholder="https://…" autocomplete="off" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="danger-btn" id="deleteTbrBtn" hidden>Delete</button>
+        <button class="primary-btn" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="bookDialog" class="modal">
     <form method="dialog" id="bookForm">
@@ -401,13 +458,14 @@ function normalizeData(d){
       rating:null,spice:null,category:null,notes:"",
       reads:Array.from({length:Number(x.count)||1},(_,j)=>({year:currentYear,date:null,type:j?"reread":"new",source:"Legacy import",approximate:true}))
     }));
-    return {version:3,books,goals:{[currentYear]:40},settings:{defaultGoal:40}};
+    return {version:3,books,goals:{[currentYear]:40},settings:{defaultGoal:40},tbr:[]};
   }
   d=d||{};
   d.version=3;
   d.books=Array.isArray(d.books)?d.books:[];
   d.goals=d.goals||{};
   d.settings=d.settings||{defaultGoal:40};
+  d.tbr=Array.isArray(d.tbr)?d.tbr:[];
   d.settings.defaultGoal=Number(d.settings.defaultGoal)||40;
   if(!d.goals[currentYear]) d.goals[currentYear]=d.settings.defaultGoal;
   d.books.forEach((b,i)=>{
@@ -469,12 +527,14 @@ function unknownReads(){ return state.books.reduce((n,b)=>n+(b.reads||[]).filter
 function bookCard(b){
   const reads=bookReads(b);
   const favourite=b.category==="favourite";
+  const good=b.category==="good";
+  const titleMarker=favourite?"💜 ":good?"✨ ":"";
   const rating=b.rating ? `<span class="badge">${starText(b.rating)}</span>` : "";
   const spice=b.spice ? `<span class="badge">${spiceText(b.spice)}</span>` : "";
   const needs=!b.rating && !b.category && !b.spice;
   return `<article class="book-card" data-book-card="${b.id}" role="button" tabindex="0" aria-label="Open ${esc(b.title)}">
     <div class="book-main">
-      <div class="book-title">${favourite?"⭐ ":""}${esc(b.title)}</div>
+      <div class="book-title">${titleMarker}${esc(b.title)}</div>
       ${b.author?`<div class="book-author">${esc(b.author)}</div>`:""}
       <div class="book-meta">
         ${rating}${spice}
@@ -533,6 +593,53 @@ function renderLibrary(){
   });
   $("libraryStats").textContent=`${books.length} shown · ${state.books.length} unique books · ${lifetimeReads()} lifetime reads`;
   $("libraryBooks").innerHTML=books.length?books.map(bookCard).join(""):`<div class="empty">Nothing matches that filter.</div>`;
+}
+
+
+function renderTbr(){
+  const today=new Date().toISOString().slice(0,10);
+  const tab=document.querySelector("[data-tbr-tab].active")?.dataset.tbrTab||"unreleased";
+  const all=[...(state.tbr||[])];
+  const upcomingCount=all.filter(x=>!x.releaseDate||x.releaseDate>=today).length;
+  const releasedCount=all.filter(x=>x.releaseDate&&x.releaseDate<today).length;
+  const items=all.filter(x=>tab==="released"?(x.releaseDate&&x.releaseDate<today):(!x.releaseDate||x.releaseDate>=today)).sort((a,b)=>{
+    const ad=a.releaseDate||"9999-12-31", bd=b.releaseDate||"9999-12-31";
+    return tab==="released" ? bd.localeCompare(ad)||String(a.title||"").localeCompare(String(b.title||""))
+                            : ad.localeCompare(bd)||String(a.title||"").localeCompare(String(b.title||""));
+  });
+  $("tbrStats").textContent=tab==="released"?`${releasedCount} released`:`${upcomingCount} upcoming`;
+  $("tbrBooks").innerHTML=items.length?items.map(item=>{
+    const date=item.releaseDate?new Date(item.releaseDate+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"Release date unknown";
+    const safeLink=item.link&&/^https?:\/\//i.test(item.link)?item.link:"";
+    return `<article class="tbr-card" data-tbr-id="${esc(item.id)}" role="button" tabindex="0">
+      <div class="tbr-main">
+        <div class="tbr-title">${esc(item.title||"Untitled")}</div>
+        ${item.author?`<div class="tbr-author">${esc(item.author)}</div>`:""}
+        <div class="tbr-date">${esc(date)}</div>
+      </div>
+      <div class="tbr-actions">
+        ${safeLink?`<a class="link-btn" href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" data-tbr-link>Open ↗</a>`:""}
+      </div>
+    </article>`;
+  }).join(""):`<div class="empty">${tab==="released"?"No released TBR books yet.":"No upcoming TBR books yet. Add releases you want to remember."}</div>`;
+
+  document.querySelectorAll("[data-tbr-id]").forEach(card=>{
+    card.onclick=e=>{ if(e.target.closest("a,button")) return; openTbrForm(card.dataset.tbrId); };
+    card.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();openTbrForm(card.dataset.tbrId);} };
+  });
+}
+
+function openTbrForm(id=null){
+  const item=id?(state.tbr||[]).find(x=>x.id===id):null;
+  $("tbrForm").reset();
+  $("tbrId").value=item?.id||"";
+  $("tbrTitle").value=item?.title||"";
+  $("tbrAuthor").value=item?.author||"";
+  $("tbrDate").value=item?.releaseDate||"";
+  $("tbrLink").value=item?.link||"";
+  $("tbrDialogTitle").textContent=item?"Edit TBR Book":"Add TBR Book";
+  $("deleteTbrBtn").hidden=!item;
+  $("tbrDialog").showModal();
 }
 
 function renderRereads(){
@@ -599,7 +706,7 @@ function migratePurchasedReads(d){
   });
 }
 
-function renderAll(){ renderYear();renderLibrary();renderRereads();renderHistory();renderData();bindBookOpeners(); }
+function renderAll(){ renderYear();renderLibrary();renderTbr();renderRereads();renderHistory();renderData();bindBookOpeners(); }
 function bindBookOpeners(){
   document.querySelectorAll("[data-book-card]").forEach(card=>{
     card.onclick=(e)=>{
@@ -620,7 +727,46 @@ function bindBookOpeners(){
 
 function setView(name){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.dataset.view===name));
-  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===name));
+  
+$("addTbrBtn").onclick=()=>openTbrForm();
+
+$("tbrForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=$("tbrId").value;
+  const item={
+    id:id||`tbr_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
+    title:$("tbrTitle").value.trim(),
+    author:$("tbrAuthor").value.trim(),
+    releaseDate:$("tbrDate").value||null,
+    link:$("tbrLink").value.trim()||null
+  };
+  if(!item.title) return;
+  const idx=(state.tbr||[]).findIndex(x=>x.id===id);
+  if(idx>=0) state.tbr[idx]=item; else state.tbr.push(item);
+  $("tbrDialog").close();
+  saveData();
+});
+
+$("deleteTbrBtn").onclick=()=>{
+  const id=$("tbrId").value;
+  if(!id||!confirm("Delete this TBR book?")) return;
+  state.tbr=(state.tbr||[]).filter(x=>x.id!==id);
+  $("tbrDialog").close();
+  saveData();
+};
+
+document.querySelectorAll("[data-tbr-tab]").forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll("[data-tbr-tab]").forEach(x=>x.classList.toggle("active",x===btn));
+  renderTbr();
+});
+
+document.querySelectorAll("[data-history-tab]").forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll("[data-history-tab]").forEach(x=>x.classList.toggle("active",x===btn));
+  document.querySelectorAll("[data-history-panel]").forEach(p=>p.hidden=p.dataset.historyPanel!==btn.dataset.historyTab);
+  if(btn.dataset.historyTab==="rereads"){ renderRereads(); bindBookOpeners(); }
+});
+
+document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===name));
   window.scrollTo({top:0,behavior:"smooth"});
 }
 

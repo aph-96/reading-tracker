@@ -1,7 +1,6 @@
-# Reading Tracker v3.7
-Fixes startup error:
-`Cannot access 'PURCHASED_READS_V36' before initialization`
+Reading Tracker v3.9
 
-The purchased-book migration data is now declared before `loadData()` / `normalizeData()` can run.
-
-All v3.6 purchased-book additions are retained.
+- TBR: Upcoming / Released tabs
+- Full-width sticky top header
+- 💜 Favourite title marker and ✨ Good title marker
+- Existing TBR and library data remain compatible
