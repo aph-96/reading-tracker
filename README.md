@@ -1,6 +1,2 @@
-Reading Tracker v3.9
-
-- TBR: Upcoming / Released tabs
-- Full-width sticky top header
-- 💜 Favourite title marker and ✨ Good title marker
-- Existing TBR and library data remain compatible
+Reading Tracker v3.10
+Fixes book detail opening after search/filter/sort. Registers TBR and History handlers once, outside navigation. Existing storage key unchanged.
